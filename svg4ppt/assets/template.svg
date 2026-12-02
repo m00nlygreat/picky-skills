@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-labelledby="title desc">
+  <title id="title">테마 색상을 적용한 왕복 애니메이션</title>
+  <desc id="desc">원이 트랙 위에서 왼쪽과 오른쪽 사이를 반복해서 움직입니다.</desc>
+  <style>
+    :root {
+      --dark-1: #18212F;
+      --light-1: #FFFFFF;
+      --dark-2: #344760;
+      --light-2: #F1F4F8;
+
+      --accent-1: #3264B4;
+      --accent-2: #C45430;
+      --accent-3: #3B7D5F;
+      --accent-4: #7452A0;
+      --accent-5: #24808B;
+      --accent-6: #BE831D;
+
+      --hyperlink: #155BC2;
+      --followed-hyperlink: #833D81;
+    }
+
+    .background { fill: var(--light-1); }
+    .track { fill: var(--light-2); }
+    .stop { fill: var(--dark-2); }
+
+    .marker {
+      fill: var(--accent-1);
+      transform: translateX(-120px);
+      animation: travel 3s ease-in-out infinite;
+    }
+
+    @keyframes travel {
+      0%, 100% { transform: translateX(-120px); }
+      50% { transform: translateX(120px); }
+    }
+  </style>
+  <rect class="background" width="480" height="240"/>
+  <rect class="track" x="96" y="106" width="288" height="28" rx="14"/>
+  <circle class="stop" cx="120" cy="120" r="4"/>
+  <circle class="stop" cx="360" cy="120" r="4"/>
+  <circle class="marker" cx="240" cy="120" r="12"/>
+</svg>
