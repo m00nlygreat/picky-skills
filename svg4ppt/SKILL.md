@@ -7,6 +7,8 @@ description: PowerPoint 테마 색상 변수 12개를 사용하는 독립 SVG를
 
 [SVG 템플릿](assets/template.svg)을 열고, 요청한 장면에 맞게 `viewBox`, 도형, 스타일, 애니메이션을 조정한다. 최종 SVG에는 `xmlns="http://www.w3.org/2000/svg"`와 내부 `<style>`을 포함한다.
 
+캔버스 배경은 기본적으로 투명하게 둔다. 배경색은 사용자가 요청한 경우에만 적용한다.
+
 ## 테마 색상
 
 - 템플릿의 `<style>` 안에 있는 `:root`에 변수 12개를 모두 선언한다. 사용하지 않는 변수도 유지한다.

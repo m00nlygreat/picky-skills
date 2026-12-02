@@ -19,8 +19,7 @@
       --followed-hyperlink: #833D81;
     }
 
-    .background { fill: var(--light-1); }
-    .track { fill: var(--light-2); }
+    .track { stroke: var(--accent-1); stroke-opacity: 0.3; stroke-width: 2; }
     .stop { fill: var(--dark-2); }
 
     .marker {
@@ -34,8 +33,7 @@
       50% { transform: translateX(120px); }
     }
   </style>
-  <rect class="background" width="480" height="240"/>
-  <rect class="track" x="96" y="106" width="288" height="28" rx="14"/>
+  <line class="track" x1="120" y1="120" x2="360" y2="120"/>
   <circle class="stop" cx="120" cy="120" r="4"/>
   <circle class="stop" cx="360" cy="120" r="4"/>
   <circle class="marker" cx="240" cy="120" r="12"/>
