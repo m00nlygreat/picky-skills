@@ -108,12 +108,18 @@ Current md2ppt code collects notes in slide JSON. Confirm the selected `json2ppt
 
 ## Images And Assets
 
-Use local image files. Supported practical extensions are `png`, `jpg`, `jpeg`, `gif`, `svg`, and `webp`; `json2pptx.py` opens images with Pillow. For slide visuals authored through this skill, save the final deck-referenced asset as a transparent `.png` with an alpha channel.
+Use local image files. Supported practical extensions are `png`, `jpg`, `jpeg`, `gif`, `svg`, and `webp`. Save final raster assets as transparent PNGs with an alpha channel. When `$svg4ppt` is available, an animation authored with it can be saved and referenced as an SVG. The PPTX converter imports local SVGs as editable static shapes.
 
 Use a standalone image line:
 
 ```markdown
 ![](../attachments/workflow.png)
+```
+
+An SVG referenced from a child module uses the same syntax.
+
+```markdown
+![](../attachments/workflow-animation.svg)
 ```
 
 When a child module references an image, `flatten.py` rewrites the path relative to the root deck. This means `../attachments/workflow.png` from `modules/01-intro.md` becomes `attachments/workflow.png` in the flattened Markdown.

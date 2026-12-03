@@ -2,28 +2,30 @@
   <title id="title">테마 색상을 적용한 왕복 애니메이션</title>
   <desc id="desc">원이 트랙 위에서 왼쪽과 오른쪽 사이를 반복해서 움직입니다.</desc>
   <style>
-    :root {
-      --dark-1: #18212F;
-      --light-1: #FFFFFF;
-      --dark-2: #344760;
-      --light-2: #F1F4F8;
+    svg {
+      --svg4ppt-fallback-font-body: "Segoe UI", "Malgun Gothic", sans-serif;
+      font-family: var(--font-body, var(--svg4ppt-fallback-font-body));
+      --svg4ppt-fallback-dark-1: #18212F;
+      --svg4ppt-fallback-light-1: #FFFFFF;
+      --svg4ppt-fallback-dark-2: #344760;
+      --svg4ppt-fallback-light-2: #F1F4F8;
 
-      --accent-1: #3264B4;
-      --accent-2: #C45430;
-      --accent-3: #3B7D5F;
-      --accent-4: #7452A0;
-      --accent-5: #24808B;
-      --accent-6: #BE831D;
+      --svg4ppt-fallback-accent-1: #3264B4;
+      --svg4ppt-fallback-accent-2: #C45430;
+      --svg4ppt-fallback-accent-3: #3B7D5F;
+      --svg4ppt-fallback-accent-4: #7452A0;
+      --svg4ppt-fallback-accent-5: #24808B;
+      --svg4ppt-fallback-accent-6: #BE831D;
 
-      --hyperlink: #155BC2;
-      --followed-hyperlink: #833D81;
+      --svg4ppt-fallback-hyperlink: #155BC2;
+      --svg4ppt-fallback-followed-hyperlink: #833D81;
     }
 
-    .track { stroke: var(--accent-1); stroke-opacity: 0.3; stroke-width: 2; }
-    .stop { fill: var(--dark-2); }
+    .track { stroke: var(--accent-1, var(--svg4ppt-fallback-accent-1)); stroke-opacity: 0.3; stroke-width: 2; }
+    .stop { fill: var(--dark-2, var(--svg4ppt-fallback-dark-2)); }
 
     .marker {
-      fill: var(--accent-1);
+      fill: var(--accent-1, var(--svg4ppt-fallback-accent-1));
       transform: translateX(-120px);
       animation: travel 3s ease-in-out infinite;
     }
