@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Like m00n"
+  short_description: "배문형(m00n) 강사의 개조식 강의 문체로 강의안·모듈·실습 문서를 쓰고 다듬습니다."
+  default_prompt: "$write-like-m00n으로 이 주제를 강의 모듈로 써줘."
