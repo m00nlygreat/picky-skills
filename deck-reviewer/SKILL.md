@@ -1,137 +1,115 @@
 ---
 name: deck-reviewer
-description: Review and quickly improve Markdown slide decks, especially md2ppt decks. Use when Codex needs to inspect an existing deck for slide quality issues such as inconsistent Korean endings, flat or sparse text, empty or low-density slides, repeated slide patterns, duplicated visuals, weak hierarchy, or presentation-readiness problems, then make focused edits without rebuilding the whole deck.
+description: Review and quickly improve Markdown slide decks, especially md2ppt decks. Use when Codex needs to inspect an existing deck for slide quality issues such as inconsistent wording, flat or sparse text, repeated slide patterns, duplicated visuals, weak hierarchy, or presentation-readiness problems, then make focused edits without rebuilding the whole deck.
 ---
 
-# Deck Reviewer
+# 덱 검토
 
-## Overview
+## 개요
 
-Use this skill to make an existing Markdown deck presentation-ready through a fast review-and-fix pass. Prioritize visible slide quality over broad rewriting: endings, hierarchy, density, variation, and obvious md2ppt rendering risks.
+기존 Markdown 덱을 빠르게 검토하고 손봐 발표할 수 있는 상태로 만든다. 문장 종결, 위계, 밀도, 구성의 다양성, md2ppt 변환에 영향을 주는 문제처럼 슬라이드에서 바로 드러나는 품질을 우선한다.
 
-If the task requires creating a new deck, changing md2ppt syntax deeply, compiling PPTX, or authoring slide assets from scratch, use `$deck-author` together with this skill.
+새 덱 작성, md2ppt 문법의 큰 변경, PPTX 변환, 새 슬라이드 에셋 제작이 필요한 작업에는 `$deck-author`를 함께 사용한다.
 
-## Workflow
+## 작업 절차
 
-1. Identify the deck root, its frontmatter, and embedded Markdown modules.
-2. Check frontmatter metadata, especially any `materials` entries, before reviewing slide bodies.
-3. Read enough neighboring slides to understand the deck's tone, audience, and repeated patterns.
-4. Build a short issue list grouped by slide or module. Focus on issues that can be fixed immediately.
-5. Edit the Markdown directly, keeping the deck's existing structure unless a structural fix is clearly needed.
-6. Re-read the edited slides and confirm that the target issues are resolved.
-7. Report only the meaningful changes and any remaining risks.
+1. 덱의 루트 파일, 프런트매터, 임베드한 Markdown 모듈을 확인한다.
+2. 슬라이드 본문을 보기 전에 프런트매터의 메타데이터를 확인한다. 특히 `materials` 항목을 살핀다.
+3. 앞뒤 슬라이드를 충분히 읽어 덱의 말투, 청중, 반복되는 구성을 파악한다.
+4. 즉시 고칠 수 있는 문제를 중심으로 슬라이드나 모듈별로 짧게 정리한다.
+5. Markdown을 직접 수정한다. 구조 변경이 분명히 필요한 경우에만 기존 구성을 바꾼다.
+6. 수정한 슬라이드를 다시 읽고 대상 문제가 해결됐는지 확인한다.
+7. 의미 있는 변경과 남은 위험을 보고한다.
 
-When reviewing embedded md2ppt decks, follow standalone Markdown embeds such as `![](modules/01-intro.md)`. Review the root deck for section flow, but make most quality edits in the module files where slide bodies live.
+임베드를 쓰는 md2ppt 덱은 `![](modules/01-intro.md)`처럼 한 줄에 단독으로 놓인 Markdown 임베드를 따라가며 검토한다. 루트에서는 섹션 흐름을 확인하고, 슬라이드 품질은 본문이 있는 모듈 파일을 중심으로 수정한다.
 
-## Review Priorities
+## 검토 기준
 
-### 1. Ending Consistency
+### 1. 문체
 
-Inspect slide-visible text: titles, bullets, labels, callouts, and table cells.
+제목, 목록, 라벨, 강조 문구, 표 셀의 표현과 종결, 강조 방식을 검토한다. [`$m00nwrite`](../m00nwrite/SKILL.md)를 사용할 수 있을 때만 불러와 문체 기준으로 적용한다. 사용자가 지정한 말투를 따른다.
 
-For Korean decks:
+발표자 노트에는 자연스러운 문장을 쓸 수 있다.
 
-- Prefer compact noun-ending or outline-style Korean for slide text.
-- Convert accidental sentence-style prose into phrase-based slide copy.
-- Watch endings such as `-합니다`, `-됩니다`, `-입니다`, `-있습니다`, `-없습니다`, `-합니다`, `-하세요`, `-합니다.` and similar polite/narrative endings.
-- Allow short sentence-style Korean only for hands-on practice steps where a phrase would make the action unclear, or for direct quotes.
-- Keep endings parallel inside one bullet list or table column.
+### 2. 서식과 위계
 
-For English decks:
+모든 줄이 같은 비중으로 보이는 Markdown을 손본다. 내용에 실제 위계가 있으면 목록을 중첩한다. 동등한 항목은 한 단계로 나열한다.
 
-- Keep titles and bullets parallel.
-- Avoid mixing full-sentence bullets with fragment bullets unless the contrast is intentional.
+- 강조 표시로 슬라이드의 정보 위계를 드러낸다.
+- 빽빽하거나 반복되는 목록은 간결한 표, 단계, 비교, 강조 문구로 바꾸거나 `***`로 자리 표시자를 나눈다.
+- 상하 관계가 있는 내용은 핵심을 상위 항목에 놓고 예시, 조건, 구체적인 행동, 주의점, 짧은 설명을 하위 항목으로 들여쓴다.
+- 같은 비중의 선택지, 기능, 자료, 단계는 중첩 없는 목록으로 쓴다.
 
-Speaker notes may use natural prose.
+### 3. 슬라이드 밀도
 
-### 2. Rich Text And Hierarchy
+Markdown 구조를 보고 비어 보이거나 단조로운 슬라이드를 찾는다.
 
-Fix flat Markdown that gives every line the same visual weight. Use multi-level lists when the content itself has layers; do not force nesting onto simple parallel items.
+- **한 단계 목록만 있는 슬라이드**. 제목 아래에 같은 수준의 항목 3~5개만 있고 하위 예시, 단계, 비교, 강조, 이미지가 없다.
+- **텍스트 서식이 없는 슬라이드**. 핵심 용어, 숫자, UI 라벨, 요점에 `**굵게**`, `*기울임*`, 인라인 코드 등의 강조가 없다.
+- **이미지·표·예시가 없는 슬라이드**. 설명만 있고 스크린샷, 예문, 간단한 비교, 단계, 강조 문구, 시각 자료가 없다. 기능 소개가 글 목록으로만 끝나는지 살핀다.
+- **제목 아래 내용이 짧은 슬라이드**. 짧은 한 줄이나 항목 1~2개만 있다. 의도적으로 섹션을 전환하는 슬라이드는 예외로 본다.
 
-Use focused improvements:
+빠르게 개선할 때는 다음 방법을 쓴다.
 
-- Add selective `**bold**` for the key term, number, decision, contrast, or takeaway.
-- Use `*italic*` sparingly for nuance, labels, or cited wording.
-- Use inline code for literal UI labels, filenames, commands, variables, API names, model names, and exact values.
-- Convert dense or repetitive bullets into a compact table, steps, comparison, callout line, or split placeholders with `***`.
-- Use list depth when the slide has a parent-child relationship: keep the main point as a parent bullet and place examples, conditions, concrete actions, cautions, or short explanations under indented child bullets.
-- Keep equal-weight choices, features, materials, or steps as flat lists when nesting would make the slide feel artificial.
-- Keep emphasis selective. Do not bold whole bullets or decorate most words.
+- 핵심 내용과 보충 설명이 한 단계에 섞여 있을 때만 목록을 중첩한다.
+- 개념을 명확히 하는 데 필요하면 구체적인 예를 추가한다.
+- 순서가 있는 행동은 세 단계의 번호 목록으로 바꾼다.
+- 비교로 요점이 분명해지면 짧은 전후 비교나 좋은 예와 나쁜 예를 쓴다.
+- 관련 시각 자료가 이미 있으면 설명 뒤에 이미지를 한 줄로 따로 놓는다.
 
-### 3. Non-Empty Slides
+추가하는 요소는 슬라이드의 메시지, 행동, 구분 기준을 뒷받침해야 한다. 빈 공간을 채우는 일반론이나 근거 없는 새 내용을 늘리지 않는다. 표와 이미지는 같은 슬라이드에 넣지 않는다.
 
-Flag slides that look empty or monotonous by visible Markdown structure:
+### 4. 반복과 단조로움
 
-- **Simple one-level list**: a title followed by 3-5 bullets at the same level, with no sub-example, step, comparison, emphasis, or image.
-- **No text styling**: no `**bold**`, `*italic*`, inline code, or other emphasis on key terms, numbers, UI labels, or takeaways.
-- **No image/table/example**: explanatory text only, with no screenshot, example sentence, compact comparison, steps, callout, or visual asset. Watch feature-introduction slides that end as text lists.
-- **Heading plus short body**: a heading with only one short line or 1-2 bullets, unless it is an intentional section transition.
+연속된 슬라이드에 다음 패턴이 반복되는지 확인한다.
 
-Fast fixes:
+- `제목 + 항목 3개` 구성이 여러 장 이어진다.
+- 내용상 이유 없이 여러 목록을 모두 3개 항목, 4개 항목, 5개 항목 같은 고정된 개수로 맞춘다.
+- 제목의 문구 패턴이 같다.
+- 교육 목적 없이 같은 이미지를 재사용한다.
+- 다른 형식으로 바꾸면 요점이 더 분명한데도 같은 표 구조를 반복한다.
 
-- For plain bullet lists, bold only 1-2 key terms with `**bold**`.
-- Restructure one-level lists into multi-level lists only when main points and supporting details are actually mixed together.
-- Use inline code for UI menus, button labels, filenames, commands, and exact values.
-- Add one concrete, neutral everyday example when the slide only explains a concept.
-- Convert ordered actions into a 3-step numbered list.
-- Use a small before/after or good/bad structure when comparison clarifies the point.
-- If a relevant visual asset already exists, place it as a standalone image after the explanatory text.
+필요한 만큼만 변화를 준다.
 
-Do not add generic filler or invent much new content. Every added element must support the slide's one message, action, or distinction. Do not put a table and an image on the same slide.
+- 현재 항목 수가 내용에 맞는지 확인한다. 아이디어의 구조에 맞춰 항목을 빼거나 합치거나 나누거나 보충한다.
+- 한 슬라이드를 비교표로 바꾼다.
+- 한 슬라이드를 번호가 붙은 절차로 바꾼다.
+- 한 슬라이드를 예시 중심으로 바꾼다.
+- 덱에 중복이 뚜렷하고 사용자가 더 큰 수정까지 요청했다면 지나치게 비슷한 슬라이드를 합친다.
+- 실습 흐름을 만들기 위해 의도한 반복은 살린다.
 
-### 4. Repetition And Monotony
+### 5. Markdown과 md2ppt 호환성
 
-Scan consecutive slides for repeated structures:
+수정으로 변환 문제가 생기지 않도록 다음을 확인한다.
 
-- `title + 3 bullets` repeated across many slides.
-- Lists repeatedly forced into the same item count, such as every slide having exactly 3, 4, or 5 bullets without a content reason.
-- Same wording pattern in titles.
-- Same image reused without a teaching purpose.
-- Repeated table structure where a different format would clarify the point.
+- 한 슬라이드에 메시지 하나만 둔다.
+- `***`는 자리 표시자를 의도적으로 나눌 때만 쓴다. 단독 이미지, 파이프 표, 차트, 다이어그램, 코드 블록은 `***` 없이도 자체 자리 표시자를 만들거나 차지할 수 있다.
+- 표와 이미지는 같은 슬라이드에 넣지 않는다.
+- 단독 이미지와 Markdown 임베드는 각각 한 줄 전체를 차지하게 둔다.
+- 기본 레이아웃인 Content with Caption에서는 설명이나 캡션을 먼저 놓는다. 이미지, 표, 차트, 다이어그램, 코드 블록처럼 자리 표시자 하나를 차지하는 요소를 뒤에 놓아 오른쪽에 배치한다. 자동 분할이 모호하거나 경계를 명시해야 할 때만 `***`를 추가한다.
+- 연속된 슬라이드 제목 사이에 `---`를 넣지 않는다.
+- 모듈의 일반 슬라이드에는 `##`를 우선한다.
+- 표는 슬라이드 자리 표시자 하나에 들어갈 크기로 유지한다.
+- 덱 프런트매터에 `materials`가 있으면 참조한 자료가 존재하거나 접근 가능한지 확인한다. 기존 자료를 스크린샷, 예시, 원본과의 일치 여부 확인, 누락된 시각 자료 보완에 활용할 수 있는지도 살핀다.
+- 프런트매터에 있어야 할 수업 자료가 빠져 있으면 남은 문제로 표시한다.
 
-Use the smallest useful variation:
+md2ppt 문법이 확실하지 않으면 `$deck-author`나 그 스킬의 [md2ppt 형식 참고 문서](../deck-author/references/md2ppt-format.md)를 읽는다.
 
-- Check whether the current number of list items is genuinely needed. Remove, combine, split, or expand items based on the idea structure rather than maintaining a visually even count.
-- Change one slide into a comparison table.
-- Change one slide into a numbered workflow.
-- Change one slide into an example-driven slide.
-- Combine overly similar slides if the deck is clearly redundant and the user asked for deeper cleanup.
-- Preserve repetition when it is an intentional practice rhythm.
+## 편집 범위
 
-### 5. Markdown And Md2ppt Fit
+수업 전체를 다시 쓰지 않고 문제를 해결하는 데 필요한 부분을 수정한다.
 
-Avoid quality fixes that create converter problems.
+- 기존 청중의 수준, 수업 순서, 원문의 의미를 살린다.
+- 민감한 수업 맥락은 이미 자료에 들어 있고 예시에 꼭 필요한 경우에만 사용한다.
+- 발표자 노트가 이미 있거나 사용자가 노트 작업을 요청한 경우에만 세부 맥락을 노트로 옮긴다.
+- 모호한 주장은 확인이 필요한 부분으로 표시한다.
 
-- Keep one slide centered on one message.
-- Use `***` only for intentional placeholder splits. Do not require `***` merely because a standalone image, pipe table, chart, diagram, or code block appears; these monopoly/block-level elements can create/occupy their own placeholder.
-- Do not put a table and an image on the same slide.
-- Keep standalone image and Markdown embed lines standalone.
-- For the default Content with Caption layout, ensure placeholder-occupying elements such as images, tables, charts, diagrams, and code blocks come after the explanatory text so they land in the right/back placeholder: text/caption first, then the image/table/code block. Add `***` only when the inferred split is ambiguous or a forced boundary is needed.
-- Do not add `---` between consecutive slide headings.
-- Prefer `##` for normal module slides.
-- Keep tables small enough to fit one slide placeholder.
-- If the deck frontmatter has `materials`, verify that referenced materials exist or are reachable, and check whether relevant existing materials should be used for screenshots, examples, source alignment, or missing visual assets.
-- If expected course materials are absent from frontmatter, flag that as a remaining risk rather than inventing references.
+## 결과 보고
 
-When unsure about md2ppt syntax details, read `$deck-author` or its `references/md2ppt-format.md`.
+수정이 끝나면 다음을 요약한다.
 
-## Editing Style
+1. 수정한 파일.
+2. 문장 종결, 위계, 내용이 빈약한 슬라이드, 반복되는 레이아웃, 중복 시각 자료 등 수정한 주요 문제.
+3. 새 시각 자료가 필요하거나 PPTX 렌더링을 확인해야 하는 슬라이드 등 남은 문제.
 
-Make focused edits rather than rewriting the whole lesson.
-
-- Preserve the existing audience level, instructional sequence, and source meaning.
-- Prefer concrete, neutral everyday examples unless the user asks for domain-specific examples.
-- Do not expose sensitive course context in slide examples unless it already appears and is necessary.
-- Tighten long explanations into slide-ready phrases.
-- Move nuance to speaker notes only when notes already exist or the user asks for note work.
-- Flag ambiguous claims instead of inventing data.
-
-## Delivery
-
-After editing, summarize:
-
-1. Files changed.
-2. Main categories fixed, such as endings, hierarchy, sparse slides, repeated layouts, duplicated visuals.
-3. Remaining risks, if any, such as slides that need a new visual asset or PPTX render verification.
-
-If the user asked only for review, provide findings first with slide/file references and do not edit files.
+사용자가 검토만 요청하면 파일을 편집하지 않고 슬라이드와 파일 위치를 포함한 검토 결과를 먼저 제시한다.

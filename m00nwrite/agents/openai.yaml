@@ -1,0 +1,4 @@
+interface:
+  display_name: "m00nwrite"
+  short_description: "개조식 강의 문체로 강의안·모듈·실습 문서를 쓰고 다듬습니다."
+  default_prompt: "$m00nwrite 스킬로 이 주제를 강의 모듈로 써줘."

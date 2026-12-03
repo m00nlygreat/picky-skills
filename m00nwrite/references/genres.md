@@ -9,7 +9,7 @@
 ```markdown
 ---
 title: 화면설계서
-author: 배문형
+author: 작성자 이름
 type: module
 tags:
   - 서비스기획
@@ -41,7 +41,7 @@ tags:
 ---
 title: 바이브코딩 한 스푼
 type: text
-author: 배문형
+author: 작성자 이름
 tags:
   - 바이브코딩
 ---
@@ -83,7 +83,7 @@ practice_type: project
 participants:
   - team
   - indivisual
-author: 배문형
+author: 작성자 이름
 tags:
   - 서비스기획
 ---
@@ -106,7 +106,7 @@ tags:
 title: 이메일 자동응답
 type: practice
 practice_type: tutorial
-author: 배문형
+author: 작성자 이름
 ---
 
 ## 이메일 자동응답기
@@ -133,7 +133,7 @@ author: 배문형
 ```markdown
 ---
 title: 생성형 AI 사전 평가
-author: 배문형
+author: 작성자 이름
 type: practice
 practice_type: quiz
 participants:
@@ -150,7 +150,7 @@ participants:
 
 - 퀴즈만은 정중한 -나요?/-습니다로 쓴다. 문항 제목에 번호를 달고, 정답 보기 끝에 `(정답)`을 단다.
 - 오답 보기에 말장난을 섞는다(환각/환청/환상/환기).
-- "배운 것을 그대로 반복하는 퀴즈는 리마인딩 이외의 큰 의미없음"이 강사의 원칙이다. 응용이 필요한 문항을 섞는다.
+- 배운 것을 확인하는 문항에 응용이 필요한 문항을 섞는다.
 
 ## 메모·초안 (`강의/notes/`)
 

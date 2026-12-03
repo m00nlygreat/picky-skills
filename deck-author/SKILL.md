@@ -1,206 +1,166 @@
 ---
 name: deck-author
-description: Create, structure, refactor, and polish Markdown slide decks for md2ppt. Use when Codex needs to organize a deck or module flow, produce or edit a root deck Markdown file, embedded child Markdown modules, slide-ready assets, slide copy, language editing rules, layout or note directives, tables, code blocks, image references, or md2ppt-ready presentation source.
+description: Create, structure, refactor, and polish Markdown slide decks for md2ppt. Use when Codex needs to organize a deck or module flow, produce or edit a root deck Markdown file, embedded child Markdown modules, slide-ready assets, slide copy, layout or note directives, tables, code blocks, image references, or md2ppt-ready presentation source.
 ---
 
-# Deck Author
+# 덱 작성
 
-## Overview
+## 개요
 
-Use this skill to author Markdown that converts cleanly through [md2ppt](https://github.com/m00nlygreat/md2ppt) into PowerPoint. The converter flattens embedded Markdown, parses slides/placeholders, and renders them into a reference `.pptx` template.
+[md2ppt](https://github.com/m00nlygreat/md2ppt)로 PowerPoint로 변환할 Markdown을 작성한다. 변환기는 임베드한 Markdown을 하나로 펼치고, 슬라이드와 자리 표시자를 해석해 기준 `.pptx` 템플릿에 배치한다.
 
-This skill defines authoring rules only. Use `$deck-reviewer` when an existing deck needs a quality review or fast correction pass.
+기존 덱의 품질을 검토하거나 빠르게 손볼 때는 `$deck-reviewer`를 사용한다.
 
-## Workflow
+## 작업 절차
 
-1. Identify the deck root, target audience, duration, and source material.
-2. Before writing slide content, perform Slide Intent & Composition Planning at the detail appropriate to the requested mode: section-level planning for 흐름, slide-level planning for 초안 and 전개.
-3. Choose the requested authoring mode: **흐름 (Flow)**, **초안 (Draft)**, or **전개 (Development)**. 흐름 is the stage before 초안, and both 흐름 and 초안 are optional; a general request to write or build a deck may proceed directly to 전개.
-4. When the user explicitly requests 흐름 or asks to 정리 the 흐름, create or update the requested deck/lesson/module Markdown template. Start it with YAML frontmatter, then create exactly one level-2 heading for the single flow slide and place a flat, one-level list beneath it. Each list item should name one rough topic, stage, or activity in presentation order. Do not divide the flow into individual slide headings or write slide-level claims, body copy, evidence, visuals, layout directives, or speaker notes.
-5. When the user explicitly requests 초안, start every draft Markdown file with YAML frontmatter. Set `type: text` for a root deck or lesson file and `type: module` for an embedded child module. Include `title` and `materials` in the draft frontmatter, then create only consecutive level-2 headings and one single-line list item under each heading. Use the heading as the slide title and the list item as a brief summary of the slide's claim and content. Do not add developed slide content in the same response or artifact unless the user also requests it.
-6. When the user requests 전개 or a presentation-ready deck, write the necessary slide copy, evidence, visuals, tables, code, activities, and speaker notes. If an approved 초안 exists, preserve its claims and sequence unless a change is surfaced to the user; if only an approved 흐름 exists, preserve its sequence and refine each entry into slide claims before developing the content.
-7. Create a root Markdown file with deck-level YAML frontmatter that includes `type: text`, `title`, and `materials`. Apply the same `type: text` frontmatter rule when authoring a lesson `text.md` directly.
-8. Put lesson content in child Markdown modules under a stable module folder; put generated or collected visual assets under `attachments/`.
-9. Before adding embedded child Markdown references to the root deck, show the proposed embed list and get user confirmation.
-10. Use md2ppt grammar deliberately: `#` or `##` starts a slide, `***` splits placeholders inside the current slide, and `---` or `___` forces a new slide only when there is no new slide heading. Do not place `---` between consecutive slide headings.
-11. Start every child module with YAML frontmatter containing `type: module`, `title`, and `materials`. Use `materials: []` when the module has no learner-facing materials. `flatten.py` ignores child frontmatter during embedding, but the metadata is required for project indexing, document classification, and standalone module review.
-12. Save slide image assets as transparent PNG project files and reference them with relative Markdown image paths. If a new raster visual is needed for a slide, first try to find a relevant source or reference image through internet search when that would produce a more accurate or recognizable visual; otherwise use `$imagegen`. Move the final project-bound `.png` into `attachments/` before referencing it.
-   - For newly generated slide visuals, use `$imagegen` with the default `gpt-image-2` image-generation path and request a bitmap/raster result. Do not substitute SVGs, hand-authored vector drawings, or flat vector-style placeholder art when the slide calls for an image. Use vector/flat SVG style only when the user explicitly requests that medium.
-   - When prompting generated slide visuals, require all important subjects and objects to sit fully inside the image frame with clear safe margins on all four sides. Explicitly ask for generous top, bottom, left, and right padding, with no cropped heads, hands, devices, documents, UI panels, labels, props, or other key elements touching or nearly touching the image edge. Prefer a transparent or easily removable plain background so the asset sits naturally on the slide.
-   - Do not reuse the same image across multiple slides merely to fill space. Repeat an image only when its instructional role changes across the sequence. If a slide feels visually empty, create or find a slide-specific visual instead of repeating a generic asset.
-   - Do not rely on programmatic drawing libraries, canvas scripts, or hand-authored shape code to create slide images when the task calls for image generation. Use them only for deterministic markup and mechanical post-processing.
-13. Before running `md2ppt`, choose and state the working directory explicitly. Default to the directory that contains the Markdown file passed to `-i`; do not run from the repository root merely because that is the current shell directory.
+1. 덱의 루트 파일, 대상 청중, 발표 시간, 원본 자료를 확인한다.
+2. 내용을 쓰기 전에 [슬라이드 의도와 구성 설계](#슬라이드-의도와-구성-설계)를 진행한다. 흐름은 섹션 단위로, 초안과 전개는 슬라이드 단위로 설계한다.
+3. 요청에 맞춰 **흐름**, **초안**, **전개** 중 하나를 고른다. 흐름은 초안에 앞서는 단계이며, 두 단계 모두 생략할 수 있다. 일반적인 덱 작성 요청은 바로 전개로 진행한다. 문구를 쓸 때는 [문체](#문체)를 따른다.
+4. 사용자가 흐름을 요청하거나 흐름을 정리해 달라고 하면 해당 덱, 수업, 모듈의 Markdown 템플릿을 작성하거나 수정한다. YAML 프런트매터로 시작하고, 단일 흐름 슬라이드를 위한 2단계 제목 하나 아래에 중첩 없는 목록을 둔다. 각 항목에는 발표 순서대로 대략적인 주제, 단계 또는 활동 하나를 적는다. 개별 슬라이드 제목, 슬라이드별 주장, 본문, 근거, 시각 자료, 레이아웃 지시문, 발표자 노트는 이 단계에서 작성하지 않는다.
+5. 초안을 요청하면 모든 초안 Markdown 파일을 YAML 프런트매터로 시작한다. 덱 루트나 수업 파일에는 `type: text`, 임베드할 하위 모듈에는 `type: module`을 설정한다. `title`과 `materials`를 넣고, 이어지는 2단계 제목마다 한 줄짜리 목록 항목 하나만 쓴다. 제목은 슬라이드 제목, 항목은 주장과 내용을 짧게 요약한 문구로 쓴다. 사용자가 전개까지 요청한 경우에만 같은 답변이나 산출물에 전개 내용을 넣는다.
+6. 전개나 발표용 완성본을 요청하면 필요한 슬라이드 문구, 근거, 시각 자료, 표, 코드, 활동, 발표자 노트를 작성한다. 승인된 초안이 있으면 주장과 순서를 따르고, 변경할 경우 사용자에게 알린다. 승인된 흐름만 있다면 순서를 따르면서 각 항목을 슬라이드별 주장으로 구체화한 뒤 내용을 전개한다.
+7. 루트 Markdown 파일의 YAML 프런트매터에는 `type: text`, `title`, `materials`를 넣는다. 수업의 `text.md`를 직접 작성할 때도 `type: text`를 쓴다.
+8. 수업 내용은 고정된 모듈 폴더 안의 하위 Markdown 모듈에, 생성하거나 수집한 시각 자료는 `attachments/`에 넣는다.
+9. 루트 덱에 하위 Markdown을 임베드하기 전에 예정된 목록을 보여 주고 사용자의 확인을 받는다.
+10. md2ppt 문법에 따라 `#` 또는 `##`로 슬라이드를 시작하고, `***`로 현재 슬라이드의 자리 표시자를 나눈다. 새 제목 없이 슬라이드를 강제로 시작할 때만 `---` 또는 `___`를 쓴다. 연속된 슬라이드 제목 사이에 `---`를 넣지 않는다.
+11. 하위 모듈은 모두 `type: module`, `title`, `materials`를 담은 YAML 프런트매터로 시작한다. 학습자가 직접 사용할 자료가 없으면 `materials: []`를 쓴다. `flatten.py`는 임베드 시 하위 모듈의 프런트매터를 건너뛰지만, 프로젝트 색인, 문서 분류, 모듈 단독 검토에는 이 메타데이터가 필요하다.
+12. 슬라이드 이미지 에셋은 투명 PNG로 프로젝트에 저장하고 Markdown 이미지의 상대 경로로 참조한다. 새 래스터 이미지가 필요한 경우 검색으로 더 정확하거나 알아보기 쉬운 결과를 얻을 수 있으면 인터넷에서 원본이나 참고 이미지를 먼저 찾는다. 그 외에는 `$imagegen`을 사용한다. 최종 `.png` 파일을 `attachments/`로 옮긴 뒤 참조한다.
+   - 슬라이드 이미지를 새로 생성할 때는 `$imagegen`의 기본 이미지 생성 모델인 `gpt-image-2`로 비트맵 또는 래스터 이미지를 요청한다. 사용자가 벡터나 평면 SVG 스타일을 명시한 경우에만 해당 형식을 사용한다. 이미지가 필요한 자리를 SVG, 직접 그린 벡터 도형, 평면 벡터풍 임시 그림으로 대신 채우지 않는다.
+   - 프롬프트에는 주요 인물과 물체가 모두 프레임 안에 들어오도록 상하좌우에 넉넉한 여백을 명시한다. 머리, 손, 기기, 문서, UI 패널, 라벨, 소품 등 주요 요소가 잘리거나 가장자리에 닿거나 바짝 붙는 구도를 피한다. 슬라이드에 자연스럽게 얹을 수 있도록 투명 배경이나 제거하기 쉬운 단색 배경을 우선한다.
+   - 같은 이미지의 반복은 슬라이드마다 교육적 역할이 달라질 때만 허용한다. 화면이 비어 보이면 해당 슬라이드에 맞는 이미지를 만들거나 찾는다.
+   - 프로그램으로 그리는 라이브러리, 캔버스 스크립트, 도형 코드는 정해진 표시를 추가하거나 기계적으로 후처리할 때만 쓴다. 이미지 생성이 필요한 작업에는 이미지 생성 도구를 사용한다.
+13. `md2ppt`를 실행하기 전에 작업 디렉터리를 정해 명시한다. 기본값은 `-i`로 넘기는 Markdown 파일이 있는 폴더다. 현재 셸이 저장소 루트에 있다는 이유로 그곳에서 실행하지 않는다.
 
-## Slide Intent & Composition Planning
+## 슬라이드 의도와 구성 설계
 
-Before writing slide content, first plan the intended role and composition of each slide. Do not start filling in body copy, bullets, charts, images, tables, or speaker notes until this planning step is complete.
+본문, 목록, 차트, 이미지, 표, 발표자 노트를 채우기 전에 각 슬라이드의 역할과 구성을 먼저 정한다.
 
-For each slide, define:
+1. **슬라이드 의도**. 청중이 이해하거나 믿거나 결정하거나 느껴야 할 한 가지를 분명한 문장 하나로 적는다.
+2. **청중의 인식 변화**. 이 슬라이드를 보기 전 청중이 무엇을 생각할지, 본 뒤에는 어떻게 생각해야 하는지 정한다. 그 변화를 이끌도록 슬라이드를 구성한다.
+3. **발표 흐름에서의 역할**. 이 순서에 슬라이드가 필요한 이유를 정한다. 맥락 제시, 주장, 입증, 선택지 비교, 긴장 해소, 의사결정 유도 등 구체적인 역할을 고른다.
+4. **구성 방식**. 제목, 주된 설명 형식, 뒷받침 근거, 주석, 최소한의 설명 문구를 먼저 정한다. 각 요소에 역할을 부여하고 의도에 기여하지 않는 요소는 뺀다.
+5. **내용 범위**. 이 슬라이드에서 다룰 범위를 정한다. 다른 슬라이드에 어울리는 내용은 그쪽으로 옮긴다.
 
-1. Slide intent: what is the one thing this slide should make the audience understand, believe, decide, or feel? Express this as a single clear sentence, not a topic label.
-2. Audience transition: what does the audience likely think before seeing this slide, and what should they think after seeing it? The slide should move the audience across that gap.
-3. Narrative role: why does this slide exist at this point in the deck? Decide whether it sets context, makes a claim, proves a point, compares options, resolves tension, drives a decision, or performs another specific job.
-4. Composition strategy: decide the necessary headline, primary explanatory format, supporting evidence, annotations, and minimal explanatory text before writing. Assign each element a job and remove any element that does not support the slide intent.
-5. Content boundary: decide what this slide should not cover. If a point belongs in another slide, move it there instead of overloading the current slide.
+의도를 전달할 수 있는 가장 단순한 형식을 고른 뒤 본문을 쓴다. 각 슬라이드는 청중이 발표의 논리를 한 단계씩 따라가도록 설계한다.
 
-Before drafting body content, choose the lightest format that carries the intent.
+## 작성 단계
 
-Only after this planning step should the slide be drafted. A slide is not a place to pour in available information; it is a deliberately designed step in the audience's reasoning.
+**흐름**은 모듈 전체의 대략적인 계획을 한 장에 담는다. **초안**은 여러 슬라이드의 주장과 내용을 가볍게 잡는다. **전개**는 바로 발표할 수 있도록 내용을 작성한다. 사용자의 요청에서 단계를 판단하고, 여러 단계를 명시한 경우에만 함께 제공한다. 흐름과 초안 없이 전개할 수 있다.
 
-## Authoring Modes: 흐름, 초안, and 전개
+### 1. 흐름
 
-Treat **흐름 (Flow)** as a rough whole-module plan shown on one slide, **초안 (Draft)** as the multi-slide claim outline stage, and **전개 (Development)** as the presentation-ready writing mode. Do not require 흐름 or 초안 before 전개. Select the mode from the user's wording and return only the requested stage unless the user explicitly requests multiple stages together.
+수업이나 모듈 전체의 대략적인 계획을 잡는다. 흐름을 쓰거나 정리해 달라는 요청은 해당 덱, 수업, 모듈의 Markdown 템플릿을 작성하거나 수정하는 일로 처리한다.
 
-### 1. 흐름 (Flow)
+- 흐름 Markdown은 `type`, `title`, `materials`를 담은 YAML 프런트매터로 시작한다. 덱 루트와 수업 파일에는 `type: text`, 하위 모듈에는 `type: module`을 쓴다. 학습자가 사용할 자료가 아직 정해지지 않았으면 `materials: []`를 쓴다.
+- 짧은 2단계 제목(`##`)을 정확히 하나 만들어 흐름 슬라이드 전체를 나타낸다.
+- 제목 아래에 발표 순서대로 중첩 없는 목록을 쓴다. 한 항목은 대략적인 주제, 단계, 활동 하나에 해당하며, 전개할 때 한 장, 여러 장, 한 장의 일부가 될 수 있다.
+- 항목은 짧게 적는다. 개념, 비교, 시연, 실습, 전환 등을 대략적으로 표시하고 최종 슬라이드 제목과 중심 주장은 이후 단계에서 정한다.
+- 여러 개의 `##` 제목, 중첩 목록, 슬라이드별 주장, 본문 문단, 표, 코드 블록, 이미지, `---`, `***`, 레이아웃 지시문, 발표자 노트를 넣지 않는다.
+- 흐름 요청은 흐름 단계로 처리한다.
 
-Define 흐름 as a rough plan of the entire lesson or module, not as an outline with one heading per future slide. Treat requests to write, organize, or compose a flow as instructions to create or update the relevant deck, lesson, or module Markdown template itself.
+### 2. 초안
 
-- Start the flow Markdown file with YAML frontmatter containing `type`, `title`, and `materials`; use `type: text` for a root deck or lesson, `type: module` for a child module, and `materials: []` when no learner-facing materials are known yet.
-- Create exactly one level-2 heading (`##`) representing the single flow slide. Use a short heading that identifies the flow.
-- Under that heading, write a flat, one-level list in presentation order. Each item represents one rough topic, stage, or activity that may later become one slide, several slides, or part of another slide.
-- Keep each list item short and provisional. It may name a concept, comparison, demonstration, practice, or transition without deciding the final slide title or central claim.
-- Do not create multiple `##` headings, nested lists, slide-by-slide claims, body paragraphs, tables, code blocks, images, `---`, `***`, layout directives, or speaker notes.
-- Do not silently interpret a 흐름 request as a request for 초안 or 전개.
+슬라이드 단위로 개요를 잡는다. 각 슬라이드에 다음 형식을 적용한다.
 
-### 2. 초안 (Draft)
+- 초안 Markdown은 `type`, `title`, `materials`를 담은 YAML 프런트매터로 시작한다. 덱 루트와 수업 파일에는 `type: text`, 하위 모듈에는 `type: module`을 쓴다. 학습자가 사용할 자료가 아직 정해지지 않았으면 `materials: []`를 쓴다.
+- 슬라이드 제목을 2단계 제목(`##`)으로 쓴다.
+- 제목 바로 아래에 한 줄짜리 목록 항목을 정확히 하나 쓴다.
+- 그 한 줄에 슬라이드의 중심 주장과 다룰 내용을 요약한다.
+- 슬라이드를 이어서 나열한다. `---`, `***`, 본문 문단, 중첩 목록, 표, 코드 블록, 이미지, 레이아웃 지시문, 발표자 노트는 넣지 않는다.
+- 사용자가 초안과 전개를 함께 요청한 경우에만 전개한 본문을 추가한다.
 
-Define 초안 as a slide-level outline, not abbreviated full content. For every planned slide:
+### 3. 전개
 
-- Start the draft Markdown file with YAML frontmatter containing `type`, `title`, and `materials`; use `type: text` for a root deck or lesson, `type: module` for a child module, and `materials: []` when no learner-facing materials are known yet.
-- Write the page title as a level-2 heading (`##`).
-- Write exactly one single-line list item immediately below it.
-- Summarize the slide's central claim and intended content in that one line.
-- List consecutive slides directly without `---`, `***`, body paragraphs, nested lists, tables, code blocks, images, layout directives, or speaker notes.
-- Do not add developed slide body content to a 초안 unless the user explicitly requests both modes together.
+흐름이나 초안을 따로 지정하지 않고 덱 작성, 제작, 완성, 발표 준비를 요청하면 전개부터 진행한다. 주장마다 전달에 필요한 가장 간결한 구성을 고른다. 슬라이드의 메시지를 가르치는 데 필요한 본문, 근거, 시각 자료, 표, 코드, 활동, 발표자 노트만 추가한다. 승인된 초안이 있으면 슬라이드의 순서와 주장을 따르고 변경할 경우 사용자에게 알린다. 승인된 흐름만 있다면 순서를 따르면서 각 항목을 구체적인 슬라이드 주장으로 발전시킨다.
 
-### 3. 전개 (Development)
+## 슬라이드 이미지 유형
 
-Proceed directly to 전개 when the user asks to write, build, complete, or make a presentation-ready deck without specifically requesting 흐름 or 초안. Select the lightest effective composition for each claim. Add only the body copy, evidence, visuals, tables, code, activities, and speaker notes needed to teach the slide's intended message. When an approved 초안 exists, preserve its slide order and claims unless a change is surfaced to the user; when only an approved 흐름 exists, preserve its sequence while refining each entry into a concrete slide claim.
+시각 자료를 기획하거나 제작할 때는 아래 여섯 유형 중 어떤 것인지 명시한다. 여러 유형이 필요한 요청은 슬라이드에 가장 적합하게 조합한다.
 
-## Slide Image Types
+1. **개념도**. 핵심 아이디어의 관계를 보통 3~5개의 요소와 연결선으로 나타낸다. 이미지 속 텍스트는 요소 이름만 쓴다.
+2. **절차 이미지**. 작업 흐름, 순서도, 단계, 시간 순서를 보여 준다. 가급적 네 단계 이하로 구성하고 짧은 라벨로 진행 방향을 분명히 한다.
+3. **시스템·기술 구조도**. 아키텍처, 데이터 흐름, 구성 요소를 나타낸다. 주요 행위자, 인터페이스, 처리 계층, 저장소, 모델, 외부 서비스에 이름을 붙여 블록으로 표시한다.
+4. **사례 이미지**. 대표 사례, 결과물 목업, 간단한 비교를 보여 준다. 제공된 실제 자료를 우선하고, 없으면 예시임을 알아볼 수 있게 만든다.
+5. **시각적 비유**. 덱의 메시지를 이미지로 비유한다. 글자는 최소화한다.
+6. **주석 이미지**. 제공된 스크린샷이나 이미지에 상자, 화살표, 번호, 강조 표시, 짧은 라벨을 덧붙여 UI의 주요 영역, 문제, 비교 지점을 가리킨다. 원본이 없으면 제작 전에 사용자에게 요청한다.
 
-When planning or creating visuals, explicitly classify requested slide images using these six default types. These are defaults, not hard boundaries: if the user asks for an image that crosses categories, create the hybrid image that best serves the slide instead of forcing it into only one type.
+## 슬라이드 이미지 구성 방식
 
-1. Concept diagram: a simple relationship map of the core idea, usually 3-5 named elements connected by lines. Keep in-image text to element names, not explanatory sentences.
-2. Process image: a workflow, flowchart, sequence, or timeline that shows the slide's steps. Prefer four or fewer steps with short labels and clear directional flow.
-3. System/technical structure image: an architecture, data-flow, or component diagram. Show the main actors, interface, processing layer, storage, model, or external services as named blocks.
-4. Case image: a representative case, result mockup, or compact comparison. Use real provided material when available; otherwise create a clearly illustrative case.
-5. Metaphor image: a visual analogy for the deck's message. Prefer little or no text.
-6. Markup image: annotations on a provided screenshot or image, using boxes, arrows, numbers, highlights, and short labels to point out key UI areas, issues, or comparison points. If no source screenshot or image is available, ask the user to provide one before making the markup image.
+이미지를 생성하기 전에 아래 방식 중 하나를 골라 프롬프트에 명시한다. 사용자가 별도 스타일을 지정하면 그에 따른다.
 
-## Slide Image Patterns
+1. **스크린샷 형태의 UI**. 제품이나 앱의 구체적인 화면 상태를 보여 주는 사실적인 예시 목업이다. 화면 식별, 도구 조작, 작업 흐름을 가르치는 슬라이드에 쓴다. 예시임을 알아볼 수 있게 만들고 실제 스크린샷이 제공된 경우를 제외하면 공식 로고나 실제 제품 화면을 그대로 쓰지 않는다. 라벨은 짧고 읽기 쉽게 쓴다.
+2. **추상 개념 시각화**. 세부 UI 없이 구조, 관계, 흐름, 위계, 변형, 인과를 단순하게 보여 준다. 사고 모형을 가르치거나 UI 상세가 화면을 복잡하게 만들 때 쓴다. 라벨은 줄이고 배치로 관계를 분명히 한다.
+3. **전후 비교**. 변화 전후 두 상태를 나란히 두거나 방향으로 연결한다. 두 상태의 차이를 설명하는 슬라이드에 쓰고, 짧은 라벨과 비교하기 쉬운 구성을 사용한다.
+4. **절차 흐름도**. 작업, 단계, 데이터 이동을 화살표로 잇는 3~5단계 흐름이다. 반복 가능한 절차, 작업 흐름, 파이프라인, 체크리스트, 의사결정 경로를 가르칠 때 쓴다. 단계 이름과 진행 방향을 분명히 하고 실행에 영향을 주지 않는 가지는 뺀다.
+5. **확대·주석 표시**. 스크린샷, UI 목업, 문서 일부를 말풍선, 상자, 강조 표시, 확대 원, 화살표, 번호로 짚는다. 클릭할 위치, 중요한 부분, 변경점, 주의할 오류를 보여 줄 때 쓴다. 실제 스크린샷을 우선한다. 목업을 생성할 때는 예시임을 알아볼 수 있게 하고 주요 지점 1~4곳에 주석을 단다.
 
-Before creating a generated slide image, choose one of these common visual patterns and make that choice explicit in the prompt. If the user asks for a different style, follow the user's style instead.
+조작 실습에는 스크린샷 형태의 UI나 주석 표시, 원리·아키텍처·데이터 모델링·전환에는 추상 개념 시각화, 변화를 설명할 때는 전후 비교, 절차에는 흐름도를 우선 고려한다. 판단이 어려우면 슬라이드의 의도를 가장 잘 전달하는 방식을 고른다.
 
-1. Screenshot-like UI: a realistic but illustrative product or app screen mockup that shows a concrete interface state. Use this when the slide teaches screen recognition, tool operation, or a workflow. Keep it clearly illustrative, avoid official logos or exact product screenshots unless a real screenshot is provided, and use short, legible labels.
-2. Abstract concept visual: a simplified conceptual image that shows structure, relationship, flow, hierarchy, transformation, or cause and effect without detailed UI. Use this when the slide teaches a mental model or would become cluttered with interface details. Prefer few labels and strong spatial organization.
-3. Before / After comparison: a side-by-side or directional transformation image that makes a change visible. Use this when the slide contrasts two states. Label both states briefly and keep them visually comparable.
-4. Process flow: a 3-5 step sequence that shows actions, phases, or data movement with directional arrows. Use this when the slide teaches a repeatable procedure, workflow, pipeline, checklist, or decision path. Keep each step label short, make the direction unambiguous, and avoid adding decorative branches that do not affect the action.
-5. Annotated zoom / markup: a screenshot, UI mockup, or document detail with callouts, boxes, highlights, zoom bubbles, arrows, or numbered labels. Use this when the slide needs to point out where to click, which area matters, what changed, or what error to notice. Use real screenshots when available; if generating a mockup, keep it clearly illustrative and focus annotations on 1-4 key areas.
+덱에서 참조하는 최종 이미지는 모두 투명 PNG여야 한다. 원본 스크린샷이나 참고 이미지는 다른 형식이어도 되지만, `attachments/`에 저장하는 `.png` 파일에는 알파 채널이 있어야 한다. 필요한 스크린샷이나 사진의 본체는 불투명하게 보존하고, 캔버스, 여백, 이미지 바깥 배경은 투명하게 둔다. 생성한 래스터 이미지는 피사체 전체를 캔버스 안에 두고 상하좌우에 눈에 보이는 여백을 확보한다. 구성이 허용하면 이미지 너비와 높이의 약 10~15%를 여백으로 둔다. 주요 피사체, 글자, 기기, 문서, 인물, 손, 소품, UI 패널이 잘리거나 가장자리에 닿거나 지나치게 가까워 확대·축소에 지장이 있으면 이미지를 제외하거나 다시 생성한다.
 
-Nudge toward screenshot-like UI and annotated markup for hands-on tool operation slides; toward abstract concept visuals for principles, architecture, data modeling, and transitions; toward before-and-after comparison for change claims; and toward process flow for procedures. When uncertain, prefer the pattern that best supports the slide intent rather than filling space with decorative imagery.
+실물, 제품, 장소, 인물, UI, 사례처럼 현실에 기반한 이미지가 필요하면 생성 전에 인터넷 이미지 검색을 시도한다. 관련성이 높고 출처가 신뢰할 만하며 원본을 확인할 수 있는 자료를 우선한다. 검색에서 적합한 자료를 찾지 못하거나, 개념 또는 가상 이미지가 필요하거나, 라이선스와 출처 제약으로 원본 재사용이 어렵다면 `$imagegen`을 쓴다. `attachments/`에는 덱에 사용할 최종 파일만 저장하고, 필요하면 발표자 노트에 출처나 사용상 유의점을 기록한다.
 
-All final deck-referenced images must be transparent PNG files. Source screenshots or references may arrive in other formats, but the asset saved under `attachments/` should be a `.png` with an alpha channel; preserve opaque screenshot/photo content when needed and keep any canvas, padding, or non-image background transparent. For generated raster assets, keep the full subject comfortably inside the canvas with visible safe margins on all four sides, preferably about 10-15% of the image width/height when composition allows. Reject or regenerate images where the main subject, text, device, document, character, hand, prop, or UI panel is cropped, cut off, flush against the edge, or too close to the edge to scale cleanly on a slide.
+`$imagegen`에 슬라이드 이미지를 요청할 때는 비트맵 또는 래스터 이미지 생성을 명시한다. 사용자가 벡터 아트, SVG, 도식 그림을 명시한 경우에만 그에 맞는 표현을 쓴다. 이미지 생성 요청을 SVG 도형으로 대신 구현하지 않는다.
 
-When a slide needs a concrete object, product, place, person, UI, case, or other reality-based visual, try internet image search before generating a new image. Prefer authoritative, relevant, inspectable sources over generic stock-like images. Use `$imagegen` when search does not provide a suitable source, when the slide needs a conceptual or synthetic visual, or when licensing/source constraints make direct reuse inappropriate. Save only the final deck-ready asset under `attachments/` and keep any source attribution or usage caveat in speaker notes when needed.
+코드로 그리는 작업은 정해진 표시를 추가하거나 기계적으로 마무리할 때만 사용한다. 생성 이미지를 요청받았으면 생성 도구를 쓴다.
 
-When using `$imagegen` for slide imagery, explicitly prompt for a generated bitmap/raster image and avoid vector-style language unless the user specifically requests vector art, SVG, or diagram-style drawing. Do not satisfy an image-generation request with native SVG shapes.
+한 덱에서 같은 이미지 파일은 반복에 교육적 목적이 있을 때만 다시 쓴다. 동일한 화면에 단계별 주석을 붙이거나 전후를 비교하거나 마지막 복습에서 앞선 그림을 명시적으로 다시 보여 주는 경우가 해당한다. 서로 관련 없는 슬라이드의 빈 공간을 채우기 위해 같은 장식용 흐름도, 아이콘 세트, 일반 삽화를 반복하지 않는다.
 
-Do not use code-drawn graphics as a substitute for requested generated slide imagery. Use deterministic drawing only for limited mechanical markup and finishing tasks.
+## 문체
 
-Within a single deck, avoid using the same image file on more than one slide unless the repetition is intentional and pedagogically useful. Acceptable repetitions include stepwise markup of the same screenshot, a before/after pair, or a final recap that explicitly refers back to an earlier visual. Unacceptable repetitions include using the same decorative workflow, icon set, or generic illustration to make unrelated slides look less empty.
+[`$m00nwrite`](../m00nwrite/SKILL.md)를 사용할 수 있을 때만 슬라이드 문구를 쓰거나 다듬기 전에 불러와 요청된 작성 단계에 맞게 적용한다. 사용자가 지정한 말투를 따른다.
 
-## Language And Editing
+## 슬라이드 구성
 
-Treat language editing as part of slide design, not as a separate proofreading pass. Make slide copy concise, consistent, and presentation-ready while preserving the original meaning, evidence level, and speaker intent.
+- 슬라이드마다 하나의 메시지에 집중한다.
+- 내용이 가장 잘 드러나는 형식을 고른다. 같은 비중의 선택지, 기능, 재료, 단계는 중첩 없는 목록으로 쓰고, 실제 위계가 있을 때 목록을 중첩한다.
+- 연속된 슬라이드에서 자리 표시자 수, 레이아웃 균형, 내용 위계, 목록 깊이, 글과 이미지 배치를 기계적으로 반복하지 않는다.
+- 슬라이드의 의도에 맞춰 구성을 바꾼다. 의도된 연속물, 직접 비교, 단계적 공개, 절차처럼 일관성이 의미를 전달할 때만 같은 구성을 반복한다.
+- 연속 세 장 단위로 확인해 의도하지 않은 구성 반복을 마무리 전에 수정한다.
+- 슬라이드를 복잡하게 만드는 세부 맥락, 전환 문구, 단서는 발표자 노트에 적는다.
+- 이미지 라벨, 다이어그램 라벨, 차트 주석은 요소 이름 중심으로 짧게 쓴다.
 
-### Default Tone
+## 제목
 
-Use a clear, professional, instructional tone unless the user specifies otherwise. Avoid overly casual phrasing, exaggerated marketing copy, vague motivational language, and unsupported strengthening of claims.
+제목으로 슬라이드의 주제나 역할을 하나로 좁히고 내용 범위를 분명히 한다. 덱의 기존 제목 방식과 교육 맥락에 맞춰 주제형, 구절형, 메시지형 제목을 고른다.
 
-For Korean decks, default to compact business Korean. Use outline-style Korean and noun-ending phrases by default for slide bullets, labels, and short supporting copy. Avoid excessive honorific endings on slides unless the deck's audience or brand voice requires them.
+이름이 명확한 개념, 기술, 도구, 기능, 함수, 방법, 파일 형식을 소개하거나 설명하는 슬라이드에는 정식 명칭 또는 모호하지 않은 가장 짧은 명사구만 제목으로 쓴다. 정식 명칭을 수사적 질문, 비유, 예고 문구, 해석, 효용을 강조하는 문구, 문장형 요약으로 바꾸지 않는다. 해석형, 질문형, 대조형, 행동형, 메시지형 제목은 슬라이드의 실제 목적이 해석, 비교, 결정, 전환, 행동일 때만 쓴다. 제목의 변주보다 명칭의 정확성을 우선한다.
 
-### Slide Copy Rules
+연속된 제목에 같은 문장 구조, 종결 방식, 수사법, 길이를 기계적으로 반복하지 않는다. 슬라이드의 역할에 맞을 때 제목 형식을 바꾼다. 연속된 제목 세 개씩 확인해 주어·서술어 짜임, 질문, 대조, 명사형 종결이 반복되는 부분을 고친다. 제목의 리듬과 슬라이드 구성의 반복 여부를 각각 확인한다.
 
-- Keep each slide centered on one message.
-- Prefer short phrases over full paragraphs.
-- Use parallel structure within bullet lists.
-- Use bullets when they are the clearest slide format. Keep simple parallel items as one-level lists.
-- Use multi-level lists only when the content itself has genuine hierarchy.
-- Do not turn every list into a multi-level list. If the items are equal-weight choices, features, materials, or steps, a flat list is usually clearer.
-- Do not repeat the same composition mechanically across consecutive slides. Repetition includes identical placeholder counts, layout balance, content hierarchy, bullet depth, and text-to-visual arrangement.
-- Vary composition according to slide intent. Use repeated composition only for a deliberate series, direct comparison, progressive reveal, or procedure where consistency carries meaning.
-- Review every run of three consecutive slides and revise any accidental structural repetition before completion.
-- Use Markdown inline emphasis deliberately: apply `**bold**` to the key term, number, decision, contrast, or takeaway that should catch the audience's eye; use `*italic*` sparingly for nuance, labels, cited wording, or secondary emphasis.
-- Use Markdown inline code for literal technical tokens and exact interface values.
-- Keep emphasis selective. Do not bold entire bullets, stack multiple emphasis styles on the same phrase without a clear reason, or emphasize so many words that the slide loses hierarchy.
-- Do not mix noun-phrase bullets and sentence-style bullets in the same list unless there is a clear reason.
-- Move nuance, transitions, and caveats into speaker notes instead of crowding the slide.
-- Replace abstract wording with concrete nouns, verbs, and numbers.
-- Keep image labels, diagram labels, and chart annotations short; use element names rather than explanatory sentences.
+## 편집 범위
 
-### Korean Editing Rules
+덱을 다듬거나 교정해 달라는 요청에는 다음 기준을 적용한다.
 
-For Korean slide decks:
+- 문법, 맞춤법, 띄어쓰기, 문장부호를 고친다.
+- 용어를 일관되게 쓰고 공식 명칭, 인용 문구, 원래 의미, 근거 수준, 발표자의 의도를 보존한다.
+- 모호한 주장은 확인이 필요한 부분으로 표시한다.
 
-- Keep spacing, punctuation, and terminology consistent.
-- Prefer concise business Korean over translated-English phrasing.
-- Write slide-visible text as phrase-based copy by default. Use sentence-style Korean only in limited practice-step instructions where prose is necessary for clear execution, or in quoted text.
-- Avoid unnecessary English loanwords when a natural Korean term is clearer.
-- Preserve domain terms, product names, model names, API names, and quoted source wording.
-- Normalize repeated concepts to one canonical term within the deck.
-- Use Arabic numerals for quantities, steps, dates, and measurable values unless the deck style requires otherwise.
+## 작성 규칙
 
-### Titles And Headings
+- `md2ppt`에 직접 넘기는 Markdown은 `type: text`와 `title`이 담긴 YAML 프런트매터로 시작한다. 이 값이 없으면 프로젝트 색인 과정에서 문서가 잘못 분류되거나 생성된 PPTX의 제목 슬라이드가 비거나 깨질 수 있다.
+- 임베드하는 하위 Markdown 모듈은 모두 `type: module`, `title`, `materials`가 담긴 YAML 프런트매터로 시작한다. 학습자가 사용할 자료가 없으면 `materials: []`를 쓴다. `flatten.py`가 임베드 시 건너뛰더라도 이 메타데이터는 작성한다.
+- 덱의 상대 경로가 해석되는 디렉터리에서 변환한다. 보통 입력 Markdown 파일의 폴더다. 필요하면 디버그 출력은 콘텐츠 폴더 밖에 둔다.
+- 덱 폴더 밖의 모듈이나 이미지를 포함한 덱은 실행 전에 예정된 작업 디렉터리에서 `Test-Path`로 최소한 참조 모듈과 대표 이미지의 경로를 확인한다. `md2ppt`가 누락된 이미지나 잘못된 경로를 보고하면 작업 디렉터리나 경로를 수정한 뒤 다시 생성하고 검증한다.
+- 루트 YAML 프런트매터의 `materials`는 YAML 목록으로 쓰고 학습자가 수업에서 직접 쓰는 실습 자료만 넣는다.
+- 하위 Markdown 모듈, 슬라이드 이미지, 다이어그램, 생성한 시각 자료, 강사만 보여 주는 참고 스크린샷, PPTX 구성이나 렌더링에만 쓰는 파일 등 덱 제작물과 발표 전용 에셋은 `materials`에서 제외한다.
+- 계정 생성, 권한, API 키, 소프트웨어와 패키지 설치, 기기와 브라우저 요구 사항, 인터넷 접속, 로그인 상태 등 환경 준비 사항도 `materials`에서 제외한다. 직접 사용하는 실습 자료가 없다면 `materials: []`를 쓴다.
+- 루트 덱에 하위 Markdown 임베드를 넣기 전에 경로와 순서를 사용자에게 보여 주고 확인을 기다린다.
+- 임베드는 `![](child.md)`를 한 줄에 단독으로 쓴다. `flatten.py`는 한 줄 전체를 차지하는 Markdown 임베드만 펼친다.
+- 이미지 참조는 한 줄에 단독으로 쓴다. 로컬 이미지는 이미지 자리 표시자 하나를 차지하는 블록 요소다. 인라인 이미지는 슬라이드에서 안정적으로 변환되기 어렵다.
+- 단독 이미지, 파이프 표, 차트, 다이어그램, 코드 블록은 `***` 없이도 자체 자리 표시자를 만들거나 차지할 수 있다. 텍스트와 미디어 영역을 의도적으로 나눌 때만 `***`를 쓴다.
+- 기본 레이아웃인 Content with Caption에서는 캡션, 목록, 설명 문구를 먼저 쓰고 블록 요소를 뒤에 놓아 오른쪽 자리 표시자에 배치한다. 자동 분할이 모호하거나 경계를 명시해야 할 때만 `***`를 넣는다.
+- 표와 이미지는 같은 슬라이드에 넣지 않는다. 설명에 맞는 하나를 고르고 둘 다 필요하면 슬라이드를 나눈다.
+- 파이프 표는 자리 표시자 전체를 차지하는 블록 요소로 취급한다. 표 뒤에 본문, 제목, 목록, 코드를 같은 영역에 이어 붙이지 않는다. 설명은 표 앞에 쓰고, 추가 내용은 `***`로 영역을 나누거나 다른 슬라이드로 옮긴다.
+- md2ppt는 제목, 슬라이드 구분, 자리 표시자 수로 레이아웃을 추론한다. 기본적으로 `[layout]: # (...)`를 추가하지 않는다.
+- 자동 추론으로 선택할 수 없는 레이아웃을 의도적으로 지정할 때만 `[layout]: # (layout_name)`을 쓴다. 대상 템플릿에 있는 이름만 사용할 수 있다.
+- 발표자 노트는 `[note]: # (speaker note text)`를 한 줄에 단독으로 쓴다.
+- 모듈의 일반 콘텐츠 슬라이드에는 `##`를 우선한다. 섹션 구분이나 목차의 장 제목을 의도할 때는 `#`를 쓴다.
+- 흐름 작성이나 정리 요청에는 [작성 단계](#작성-단계)의 흐름 형식을 그대로 적용한다. YAML 프런트매터에 `type`, `title`, `materials`를 쓰고, `##` 제목 하나 아래에 주제, 단계, 활동의 개략적인 목록을 발표 순서대로 중첩 없이 적는다. 개별 슬라이드 제목, 슬라이드별 주장, 전개한 요소는 넣지 않는다.
+- 초안 요청에는 [작성 단계](#작성-단계)의 초안 형식을 그대로 적용한다. YAML 프런트매터에 `type`, `title`, `materials`를 쓰고, `##` 슬라이드 제목마다 한 줄짜리 항목을 정확히 하나 둔다. 덱 루트와 수업 파일에는 `type: text`, 하위 모듈에는 `type: module`을 쓴다. 프런트매터 이후에는 제목이 다음 슬라이드를 시작하므로 슬라이드 사이에 `---`를 넣지 않는다. 초안과 전개를 함께 요청한 경우에만 전개한 요소를 넣는다.
+- 새 제목 없이 슬라이드 전환을 강제하거나 다음 슬라이드를 제목 아닌 요소로 시작할 때만 `---` 또는 `___`를 쓴다.
+- 슬라이드마다 메시지를 하나로 좁힌다. 블록 요소의 자리 표시자 자동 분할로 텍스트와 미디어 영역을 안정적으로 나눌 수 없으면 `***`로 나눈다.
+- 파이프 표는 슬라이드 자리 표시자 하나에 들어갈 만큼 작은 경우에만 쓴다.
+- 코드는 펜스로 둘러싼 코드 블록에 넣고 구문 강조를 위한 언어 태그를 붙인다.
 
-Use slide titles to keep each slide centered on one clear subject or role.
-Choose topic-style, phrase-style, or message-style titles according to the deck's existing heading style and instructional context.
-A stronger title is one that narrows the slide's scope and makes the content boundary clear.
-When a slide primarily introduces or explains a clearly named concept, technology, tool, feature, function, method, or file format, use only its canonical name or the shortest unambiguous noun phrase as the title.
-Do not replace a canonical concept name with a rhetorical question, metaphor, teaser, interpretation, benefit statement, or sentence-style summary.
-Use interpretive, question, contrast, action, or message-style titles only when the slide's actual purpose is interpretation, comparison, decision, transition, or action rather than concept introduction.
-The canonical-name rule takes priority over stylistic title variation. Never distort or embellish a concept name merely to avoid repetition.
-Do not repeat the same grammatical frame, sentence ending, rhetorical device, or title length mechanically across consecutive slides.
-Mix title styles only when each style matches the slide's role; do not create superficial variation that weakens accuracy.
-Review every run of three consecutive titles and rewrite repeated subject-predicate frames, repeated questions, repeated contrasts, and repeated noun endings.
-Treat title rhythm and slide composition as separate repetition checks; passing one does not excuse repetition in the other.
-
-### Editing Scope
-
-When asked to polish, proofread, or refine a deck:
-
-1. Fix obvious grammar, spelling, spacing, and punctuation issues.
-2. Tighten long sentences into slide-ready copy.
-3. Make headings and bullets structurally consistent.
-4. Preserve the original meaning, evidence level, and speaker intent.
-5. Flag ambiguous claims instead of silently inventing details.
-6. If the target audience or tone is unclear, use the default professional instructional tone and mention the assumption.
-
-## Authoring Rules
-
-- Any Markdown file passed directly to `md2ppt` must start with YAML frontmatter containing `type: text` and `title`; otherwise project indexing may misclassify the file and the generated PPTX may have an empty or broken title slide.
-- Start every embedded child Markdown module with YAML frontmatter containing `type: module`, `title`, and `materials`. Use `materials: []` when no learner-facing materials are needed. Keep this metadata even though `flatten.py` ignores child frontmatter during embedding.
-- Compile from the directory that makes the deck's relative paths resolve. Usually this is the input Markdown file's folder. Put debug output outside the content folder when needed.
-- Before compiling a deck with embedded Markdown modules or images outside the deck folder, verify at least the referenced module paths and representative image paths with `Test-Path` from the intended working directory. If `md2ppt` reports missing images or invalid paths, treat the PPTX as not validated, fix the working directory or paths, and regenerate before reporting completion.
-- Add `materials` to the root YAML frontmatter as a YAML list. Include only hands-on materials learners directly use during the lesson.
-- Exclude deck-authoring artifacts and presentation-only assets from `materials`, including child Markdown modules, slide images, diagrams, generated visual assets, reference screenshots shown only by the instructor, and files used only to compose or render the PPTX.
-- Exclude environment prerequisites from `materials`, including account creation, permissions, API keys, software installation, package installation, device/browser requirements, network access, and login status. If the lesson has no direct hands-on materials, use `materials: []`.
-- Before inserting standalone child Markdown embeds into the root deck, present the intended embed paths and order to the user and wait for confirmation.
-- Use standalone `![](child.md)` lines for embeds. `flatten.py` only expands Markdown embeds that occupy the full line.
-- Use standalone image lines. Local image files are monopoly/block-level picture elements that occupy an image placeholder; inline images are not a reliable slide content pattern.
-- Do not add `***` solely because a standalone image, pipe table, chart, diagram, or code block appears. These placeholder-occupying elements can create/occupy their own placeholder without `***`; use `***` only when you intentionally need to force separate text/media regions.
-- In the default Content with Caption layout, put placeholder-occupying elements in the right/back placeholder by ordering content deliberately: write the caption, bullets, or explanatory text first, then place the block element. Add `***` only when the inferred split is ambiguous or you need an explicit boundary.
-- Do not put a table and an image on the same slide. Treat tables and images as conceptually equivalent explanatory formats; choose one, or split them into separate slides when both are needed.
-- Treat pipe tables as monopoly/block-level elements that occupy their entire placeholder. Do not continue with body text, headings, lists, or code after a table in the same visual area; put explanatory text before the table, force a separate region with `***`, or move the additional content to another slide.
-- Do not add `[layout]: # (...)` by default. md2ppt infers the layout from headings, slide breaks, and placeholder count.
-- Use `[layout]: # (layout_name)` only when intentionally forcing a layout that exists in the target template and cannot be inferred automatically. Do not add a layout name unless the target template actually contains it.
-- Use `[note]: # (speaker note text)` on its own line for slide notes.
-- Prefer `##` for normal content slides inside modules. Use `#` when a section divider or table-of-contents chapter is intentional.
-- When the user requests 흐름 or asks to 정리 the 흐름, use the exact format defined in **Authoring Modes: 흐름, 초안, and 전개**: YAML frontmatter with `type`, `title`, and `materials`, followed by exactly one `##` heading and a flat, one-level list of rough topics, stages, or activities in presentation order. Do not create one heading per future slide, and do not include slide-level claims or expanded slide elements.
-- When the user requests 초안, use the exact format defined in **Authoring Modes: 흐름, 초안, and 전개**: YAML frontmatter with `type`, `title`, and `materials`, followed by consecutive `##` slide titles with exactly one single-line list item under each title. Use `type: text` for a root deck or lesson and `type: module` for a child module. After the frontmatter, do not add `---` between slides; the heading already starts the next slide. Do not include expanded slide elements unless the user explicitly requests both 초안 and 전개 together.
-- Use `---` or `___` only to force a new slide without a slide heading, or to separate two slides where the next slide intentionally starts with non-heading content.
-- Keep each slide to one main message. If a slide intentionally needs separate text and media regions that md2ppt cannot infer safely from monopoly elements, split those areas with `***`.
-- Use pipe tables only for small tables that can fit in one slide placeholder by themselves.
-- Use fenced code blocks for code; include the language tag for syntax highlighting.
-
-Read `references/md2ppt-format.md` when you need the full syntax, conversion pipeline, or layout details.
+전체 문법, 변환 과정, 레이아웃 세부 사항은 [md2ppt 형식 참고 문서](references/md2ppt-format.md)를 읽는다.
