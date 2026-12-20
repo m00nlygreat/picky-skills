@@ -27,7 +27,7 @@ description: Review and quickly improve Markdown slide decks, especially md2ppt 
 
 ### 1. 문체
 
-제목, 목록, 라벨, 강조 문구, 표 셀의 표현과 종결, 강조 방식을 검토한다. [`$m00nwrite`](../m00nwrite/SKILL.md)를 사용할 수 있을 때만 불러와 문체 기준으로 적용한다. 사용자가 지정한 말투를 따른다.
+제목, 목록, 라벨, 강조 문구, 표 셀의 표현과 종결, 강조 방식을 검토한다. [`$m00nwrites`](../m00nwrites/SKILL.md)를 사용할 수 있을 때만 불러와 문체 기준으로 적용한다. 사용자가 지정한 말투를 따른다.
 
 발표자 노트에는 자연스러운 문장을 쓸 수 있다.
 

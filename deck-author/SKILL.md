@@ -110,7 +110,7 @@ description: Create, structure, refactor, and polish Markdown slide decks for md
 
 ## 문체
 
-[`$m00nwrite`](../m00nwrite/SKILL.md)를 사용할 수 있을 때만 슬라이드 문구를 쓰거나 다듬기 전에 불러와 요청된 작성 단계에 맞게 적용한다. 사용자가 지정한 말투를 따른다.
+[`$m00nwrites`](../m00nwrites/SKILL.md)를 사용할 수 있을 때만 슬라이드 문구를 쓰거나 다듬기 전에 불러와 요청된 작성 단계에 맞게 적용한다. 사용자가 지정한 말투를 따른다.
 
 ## 슬라이드 구성
 
