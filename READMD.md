@@ -22,7 +22,6 @@ Codex에서 반복 작업을 빠르고 일관되게 처리하기 위한 실용 �
 | `korean-verbal-script` | 한국어 발표문을 조사·연결어미와 발음·호흡 중심으로 다듬고, 첫 사용 시 용어 자동 수집 여부를 물어 AGENTS.md에 기록하며 선택에 따라 TERMs.md를 관리합니다. |
 | `m00nwrite` | 강의안, 모듈, 실습 문서의 장르에 맞춰 짧은 개조식 문장과 일상 비유로 쓰고 다듬습니다. `deck-author`와 `deck-reviewer`의 선택적 문체 가이드입니다. |
 | `ontolog` | 프로젝트 온톨로지를 설치·구축하고 `AGENTS.md`에 참조 지침을 남깁니다. 온톨로지 조회·검증과 엔티티 명세 관리를 지원합니다. |
-| `phone-harness` | Android와 iPhone, 클라우드 폰을 화면 읽기, 탭, 입력, 스와이프로 제어합니다. |
 | `ppt2pdf` | Windows에 설치된 Microsoft PowerPoint를 사용해 PowerPoint 파일을 PDF로 일괄 변환합니다. |
 | `push-all` | Git 작업 트리의 모든 변경사항을 한 커밋으로 묶어 현재 브랜치를 원격에 푸시합니다. |
 | `readonly` | 파일을 읽기 전용으로 참고하면서 질문, 검토, 논의를 채팅에서 진행합니다. |
